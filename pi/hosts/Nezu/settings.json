@@ -16,6 +16,9 @@
   },
   "hideThinkingBlock": true,
   "quietStartup": true,
+  "subagents": {
+    "defaultInheritGlobalContext": true
+  },
   "packages": [
     "git:github.com/gjtorikian/agent-plugins",
     "npm:pi-subagents",

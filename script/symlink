@@ -45,7 +45,6 @@ link_file () {
 # Directories that need to be nested (symlinked into subdirectories of $HOME)
 NESTED_DIRS=(
   ".ssh"
-  ".claude"
   ".config/ghostty"
   ".config/zed"
 )
@@ -71,10 +70,9 @@ link_nested () {
 install_dotfiles () {
   info 'installing dotfiles'
 
-  # Host-specific files live in hosts/<hostname>/ (e.g.
-  # .claude/hosts/Nezu/settings.json.symlink) and have no shared counterpart;
-  # only the current host's are picked up.
+  # Claude links use the separate, non-destructive linker below.
   for src in $(find -H "$DOTFILES_ROOT" -maxdepth 4 -name '*.symlink' -not -path '*.git*' \
+    -not -path "$DOTFILES_ROOT/.claude/*" \
     \( -not -path '*/hosts/*' -o -path "*/hosts/$PI_HOSTNAME/*" \))
   do
     filename=".$(basename "${src%.*}")"
@@ -88,6 +86,8 @@ install_dotfiles () {
 }
 
 install_dotfiles
+
+bash "$DOTFILES_ROOT/script/claude-symlink"
 
 # Pi host-specific config.
 #

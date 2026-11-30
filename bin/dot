@@ -56,6 +56,12 @@ if [ -z "$linkOnly" ]; then
 	git stash pop --quiet 2>/dev/null || true
 fi
 
+# Reuse the selected profile when the OS hostname differs or has changed.
+if [ -z "${PI_HOST:-}" ] && [ -L "$dotfilesDirectory/pi/settings.json" ]; then
+	PI_HOST=$(basename "$(dirname "$(readlink "$dotfilesDirectory/pi/settings.json")")")
+	export PI_HOST
+fi
+
 # A pull can introduce new *.symlink files or pi extensions, and locally added
 # ones need linking too — so this runs either way. script/symlink is idempotent.
 echo "› Applying symlinks"

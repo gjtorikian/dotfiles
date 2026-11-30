@@ -21,3 +21,5 @@ pi/settings.json
 pi/workgraph.json
 pi/pr-cache.json
 pi/workflows/projects/
+# Private Claude host settings can contain work context or credentials.
+.claude/hosts/*/settings.local.json

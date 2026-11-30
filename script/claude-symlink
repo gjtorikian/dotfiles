@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#
+# Link Claude configuration without replacing local files.
+
+set -euo pipefail
+: "${HOME:?HOME must be set}"
+
+DOTFILES_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
+PI_HOSTNAME="${PI_HOST:-$(hostname -s)}"
+
+if [[ ! "$PI_HOSTNAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]; then
+  printf 'Invalid host profile: %s\n' "$PI_HOSTNAME" >&2
+  exit 1
+fi
+
+CLAUDE_SETTINGS="$DOTFILES_ROOT/.claude/hosts/$PI_HOSTNAME/settings.local.json"
+if [ ! -f "$CLAUDE_SETTINGS" ]; then
+  CLAUDE_SETTINGS="$DOTFILES_ROOT/.claude/hosts/$PI_HOSTNAME/settings.json.symlink"
+fi
+if [ ! -f "$CLAUDE_SETTINGS" ]; then
+  printf 'No Claude settings for %s. Set PI_HOST to a known profile.\n' "$PI_HOSTNAME" >&2
+  exit 1
+fi
+
+link_claude_file () {
+  local src=$1 dst=$2
+  if [ ! -e "$src" ]; then
+    printf 'Missing Claude source: %s\n' "$src" >&2
+    return 1
+  fi
+  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+    return 0
+  fi
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    printf 'Refusing to replace %s. Compare it with %s first.\n' "$dst" "$src" >&2
+    return 1
+  fi
+  ln -s "$src" "$dst"
+  printf 'Linked %s -> %s\n' "$dst" "$src"
+}
+
+mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills"
+
+link_claude_file "$DOTFILES_ROOT/.claude/CLAUDE.md.symlink" "$HOME/.claude/CLAUDE.md"
+link_claude_file "$CLAUDE_SETTINGS" "$HOME/.claude/settings.json"
+link_claude_file "$DOTFILES_ROOT/.claude/commands" "$HOME/.claude/commands"
+
+for kind in agents skills; do
+  for src in "$DOTFILES_ROOT/.claude/$kind"/*; do
+    [ -e "$src" ] || [ -L "$src" ] || continue
+    link_claude_file "$src" "$HOME/.claude/$kind/$(basename "$src")"
+  done
+done
