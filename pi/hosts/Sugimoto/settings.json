@@ -20,7 +20,6 @@
     "npm:pi-autoresearch",
     "git:github.com/DietrichGebert/ponytail",
     "/Users/gjtorikian/Developer/pi-workgraph",
-    "npm:@mhingston5/jev-cli",
     "../../.local/share/riker/packages/riker",
     "npm:pi-next-cue",
     "npm:remote-pi"
