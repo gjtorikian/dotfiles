@@ -1,3 +1,16 @@
 {
-  "providers": {}
+  "providers": {
+    "fireworks": {
+      "baseUrl": "https://gateway.ai.cloudflare.com/v1/472017f2a442123c9f8f9da2bb39e5e8/workos/custom-fireworks-ai",
+      "apiKey": "!jq -r '.\"cloudflare-ai-gateway\".key' ~/.pi/agent/auth.json"
+    },
+    "google": {
+      "baseUrl": "https://gateway.ai.cloudflare.com/v1/472017f2a442123c9f8f9da2bb39e5e8/workos/google-ai-studio/v1beta",
+      "apiKey": "!jq -r '.\"cloudflare-ai-gateway\".key' ~/.pi/agent/auth.json"
+    },
+    "xai": {
+      "baseUrl": "https://gateway.ai.cloudflare.com/v1/472017f2a442123c9f8f9da2bb39e5e8/workos/grok",
+      "apiKey": "!jq -r '.\"cloudflare-ai-gateway\".key' ~/.pi/agent/auth.json"
+    }
+  }
 }
